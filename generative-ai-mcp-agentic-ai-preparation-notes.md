@@ -1025,6 +1025,7 @@ print(results)
 ### 6.4 LLM-as-a-Judge Pattern
 
 ```python
+import json
 import openai
 
 JUDGE_PROMPT = """You are an expert judge evaluating AI-generated answers.
@@ -1056,7 +1057,7 @@ def llm_judge(context: str, question: str, answer: str) -> dict:
         )}],
         response_format={"type": "json_object"},
     )
-    return response.choices[0].message.content
+    return json.loads(response.choices[0].message.content)
 ```
 
 ### 6.5 Evaluation in CI/CD
@@ -1144,7 +1145,7 @@ Bad:  "Revenue was about $140 million."  ← No source, imprecise
 COT_PROMPT = """Solve the following problem step by step.
 Show your reasoning at each step before giving the final answer.
 
-Problem: A store offers a 20% discount on a $85 jacket. There is also an
+Problem: A store offers a 20% discount on an $85 jacket. There is also an
 8% sales tax applied AFTER the discount. What is the final price?
 
 Think step by step:"""
@@ -1159,7 +1160,7 @@ A: Step 1: Total distance = 120 + 180 = 300 km
    Step 3: Average speed = 300 / 5 = 60 km/h
    Answer: 60 km/h
 
-Q: A store offers 20% off a $85 jacket. 8% tax is applied after discount.
+Q: A store offers 20% off an $85 jacket. 8% tax is applied after discount.
    What's the final price?
 A:"""
 ```
@@ -1485,10 +1486,10 @@ flowchart TD
 
 | Approach | Cost | Latency | Quality | Maintenance |
 |---|---|---|---|---|
-| **Prompt Engineering** | \\$0 | +tokens | Good for capable models | Easy to update |
-| **RAG** | \\$–\\$\\$ | +retrieval | Great for knowledge | Index maintenance |
-| **Fine-Tuning (LoRA)** | \\$\\$ | Minimal | Best for behavior/style | Needs retraining |
-| **Full Fine-Tuning** | \\$\\$\\$\\$ | Minimal | Maximum control | Very expensive |
+| **Prompt Engineering** | \$0 | +tokens | Good for capable models | Easy to update |
+| **RAG** | \$–\$\$ | +retrieval | Great for knowledge | Index maintenance |
+| **Fine-Tuning (LoRA)** | \$\$ | Minimal | Best for behavior/style | Needs retraining |
+| **Full Fine-Tuning** | \$\$\$\$ | Minimal | Maximum control | Very expensive |
 
 ### 9.2 LoRA — Low-Rank Adaptation
 
@@ -1700,6 +1701,7 @@ flowchart TD
 import json
 from dataclasses import dataclass
 from typing import Callable
+import json
 import openai
 
 
@@ -2173,9 +2175,16 @@ class ContextManager:
         tokens = sum(len(enc.encode(m.get("content", ""))) for m in recent)
         if tokens <= budget:
             return recent
-        return [m for m in reversed(recent)
-                if (tokens := tokens)  # just return what fits
-               ][:budget]
+
+        fitted = []
+        used = 0
+        for m in reversed(recent):
+            t = len(enc.encode(m.get("content", "")))
+            if used + t > budget:
+                break
+            fitted.insert(0, m)
+            used += t
+        return fitted
 ```
 
 ### 13.4 State Machine Orchestration (LangGraph)
@@ -2566,6 +2575,7 @@ class TestGuardrails:
 ### 16.3 Observability Stack
 
 ```python
+import time
 from opentelemetry import trace, metrics
 
 tracer = trace.get_tracer("agent-service")
