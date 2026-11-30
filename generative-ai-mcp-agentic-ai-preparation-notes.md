@@ -131,7 +131,7 @@ flowchart LR
 
 **With KV Cache:** Store K, V from previous steps, only compute for the new token → $O(T)$ per step.
 
-**The memory problem:** KV cache size = $2 \times \text{layers} \times \text{heads} \times d_{\text{head}} \times \text{seq\_len} \times \text{batch} \times \text{bytes}$
+**The memory problem:** KV cache size = $2 \times \text{layers} \times \text{heads} \times d_{\text{head}} \times \text{seq len} \times \text{batch} \times \text{bytes}$
 
 For Llama 3 70B at 128K context: **KV cache can exceed model weights in memory!**
 
@@ -225,7 +225,7 @@ BI-ENCODER (fast, independent):        CROSS-ENCODER (slow, joint):
 | **Cosine Similarity** | $\cos(\theta) = \frac{\vec{a} \cdot \vec{b}}{\|\vec{a}\| \|\vec{b}\|}$ | Normalized embeddings (most common) |
 | **Euclidean (L2)** | $d = \sqrt{\sum(a_i - b_i)^2}$ | When vector magnitude matters |
 | **Dot Product** | $d = \vec{a} \cdot \vec{b}$ | Pre-normalized vectors; fastest |
-| **Manhattan (L1)** | $d = \sum|a_i - b_i|$ | High-dimensional sparse data |
+| **Manhattan (L1)** | $d = \sum\lvert a_i - b_i\rvert$ | High-dimensional sparse data |
 
 > [!IMPORTANT]
 > **Interview Insight:** Cosine similarity is the default for text embeddings because embedding magnitudes are often arbitrary. If vectors are already L2-normalized, cosine similarity ≡ dot product, which is faster to compute.
