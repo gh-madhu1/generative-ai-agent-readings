@@ -1,4 +1,4 @@
-# Staff / Principal AI Engineer — Interview Preparation Notes
+# Generative AI, MCP and Agentic AI — Preparation Notes
 
 > **Learning Path:** Topics are sequenced progressively — each section builds on the prior one.
 > Master these in order: Embeddings → Search → Evaluation → Prompt Security → Agentic Foundations → Tools & Skills → MCP & Harness → Architecture → Scalability.
